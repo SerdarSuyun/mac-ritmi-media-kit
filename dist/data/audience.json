@@ -92,7 +92,8 @@
       }
     ],
     "cities": [],
-    "note": "Şehir dağılımı doğrulanmadı. Yüzdeler yuvarlama nedeniyle 100 etmeyebilir."
+    "note": "Şehir dağılımı doğrulanmadı. Yüzdeler yuvarlama nedeniyle 100 etmeyebilir.",
+    "citiesPending": "[KULLANICI DOLDURACAK: YouTube şehir yüzdeleri]"
   },
   "facebook": {
     "name": "Facebook",

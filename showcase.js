@@ -180,7 +180,7 @@
       img.width = model.thumbnail.width;
       img.height = model.thumbnail.height;
       img.alt = `${model.name} — temsili reklam yerleşimi`;
-      img.loading = 'lazy';
+      img.loading = 'eager';
       img.decoding = 'async';
       visual.append(img, element('span', 'ad-image-tag', 'TEMSİLİ UYGULAMA'));
       const copy = element('span', 'ad-card-copy');
@@ -209,6 +209,7 @@
       section.hidden = id !== 'all' && key !== id;
       if (!section.hidden) {
         tracks.get(key).track.scrollLeft = 0;
+        for (const image of section.querySelectorAll('img')) image.decode?.().catch(() => { /* Eager loading remains the fallback; descriptive alt text stays available. */ });
         requestAnimationFrame(() => syncTrack(key));
       }
     }

@@ -9,7 +9,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const output=resolve(root,'../outputs/showcase-review');
 await mkdir(output,{recursive:true});
 const widths=[390,430,768,1024,1440,1920];
-const report={version:'2.1.0',buildSHA256:createHash('sha256').update(await readFile(resolve(root,'dist/index.html'))).digest('hex'),startedAt:new Date().toISOString(),status:'running',checks:[],screenshots:[],errors:[]};
+const report={version:'2.1.1',buildSHA256:createHash('sha256').update(await readFile(resolve(root,'dist/index.html'))).digest('hex'),startedAt:new Date().toISOString(),status:'running',checks:[],screenshots:[],errors:[]};
 const reportPath=resolve(output,'responsive-results.json');
 const save=()=>writeFile(reportPath,JSON.stringify(report,null,2));
 let browser,server,reviewPage;
@@ -33,7 +33,7 @@ try{
  browser=await pw.chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
  console.log(`Testing: ${widths.join(', ')} px`);
  for(const width of widths){
-  const height=width<=430?900:width===768?1024:1000;
+  const height=width<=430?844:width===768?1024:1000;
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:width<=430,hasTouch:width<=430});
   const page=await context.newPage();reviewPage=page;page.setDefaultTimeout(10000);
   const pageErrors=[];const badResponses=[];
@@ -116,6 +116,38 @@ try{
   await check(width,'Modal keyboard focus is contained and Escape closes it',async()=>{await page.locator('[data-demo="demo-01"]').click();for(let i=0;i<10;i++){await page.keyboard.press('Tab');assert(await page.locator('#advertising-dialog').evaluate(n=>n.contains(document.activeElement)));}for(let i=0;i<10;i++){await page.keyboard.press('Shift+Tab');assert(await page.locator('#advertising-dialog').evaluate(n=>n.contains(document.activeElement)));}await page.keyboard.press('Escape');assert(!(await page.locator('#advertising-dialog').isVisible()));});
   await check(width,'Next/previous honor category and backdrop closes detail',async()=>{await page.locator('#ad-filter-live').click();await page.locator('[data-demo="demo-13"]').click();await page.locator('#ad-dialog-previous').click();assert((await page.locator('#ad-dialog-number').textContent()).startsWith('DEMO 16'));await page.locator('#ad-dialog-next').click();assert((await page.locator('#ad-dialog-number').textContent()).startsWith('DEMO 13'));await page.mouse.click(2,2);assert(!(await page.locator('#advertising-dialog').isVisible()));});
   await check(width,'Floating WhatsApp stays inside viewport; card images preserve aspect',async()=>{const box=await page.locator('#whatsapp-floating').boundingBox();assert(box.x>=0&&box.x+box.width<=width&&box.y+box.height<=height);assert(await page.locator('.ad-card-image img').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).objectFit==='contain')));});
+  await check(width,'Live thumbnails decode after repeated category changes',async()=>{
+   for(let i=0;i<3;i++){await page.locator('#ad-filter-reels').click();await page.locator('#ad-filter-live').click();}
+   assert(await page.locator('#ad-track-live img').evaluateAll(async nodes=>{await Promise.all(nodes.map(n=>n.decode()));return nodes.length===4&&nodes.every(n=>n.naturalWidth>0&&n.loading==='eager')}));
+  });
+  await check(width,'WhatsApp does not cover portrait, Reels or contact content',async()=>{
+   for(const selector of ['.hero-visual','#reels','#iletisim']){
+    await page.locator(selector).evaluate(n=>n.scrollIntoView({block:'end',behavior:'instant'}));
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert(await page.evaluate(selector=>{const a=document.getElementById('whatsapp-floating'),b=document.querySelector(selector).getBoundingClientRect(),r=a.getBoundingClientRect();return getComputedStyle(a).visibility==='hidden'||!(r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)},selector));
+   }
+  });
+  await check(width,'No blank image source or personal X link; pending videos do not load embeds',async()=>{
+   assert.equal(await page.locator('img[src=""]').count(),0);assert.equal(await page.locator('#socials a[href*="SSPhotograpy"]').count(),0);
+   assert.equal(await page.locator('#video-clips .video-clip').count(),3);assert.equal(await page.locator('#video-clips iframe').count(),0);
+   await page.locator('#audience-youtube').click();assert((await page.locator('#cities').textContent()).includes('KULLANICI DOLDURACAK'));
+   assert((await page.locator('#measurement-period-note').textContent()).includes('28 gün'));
+  });
+  await check(width,'Pilot quote encodes the intended campaign without a price',async()=>{
+   const u=new URL(await page.locator('#pilot-quote').getAttribute('href'));assert.equal(u.pathname,'/905062560041');assert(u.searchParams.get('text').includes('tek seferlik Pilot Kampanya'));
+  });
+  await check(width,'Corporate form validates, prepares an email and offers an honest fallback',async()=>{
+   await page.locator('#corporate-form').scrollIntoViewIfNeeded();
+   assert.equal(await page.locator('#corporate-form').evaluate(n=>n.checkValidity()),false);
+   await page.locator('[name="fullName"]').fill('Test Kullanıcı');await page.locator('[name="company"]').fill('Test Marka');await page.locator('[name="email"]').fill('test@example.com');await page.locator('[name="package"]').selectOption({label:'Gümüş — Marka Entegrasyonu'});await page.locator('[name="note"]').fill('Test talebi & kapsam');
+   await page.evaluate(()=>{window.__mailto='';window.__originalAnchorClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.protocol==='mailto:'){window.__mailto=this.href;return;}window.__originalAnchorClick.call(this);}});
+   await page.locator('#corporate-form button[type="submit"]').click();
+   const mail=await page.evaluate(()=>window.__mailto);assert(mail.startsWith('mailto:info@lunarmedia.com.tr?'));assert(decodeURIComponent(mail).includes('Test talebi & kapsam'));
+   assert(await page.locator('#form-fallback').isVisible());assert((await page.locator('#form-status').textContent()).includes('Gönderim tamamlanmadı'));
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   const shot=resolve(output,`contact-${width}.png`);await page.locator('#corporate-form').screenshot({path:shot});report.screenshots.push(shot);
+   await page.evaluate(()=>HTMLAnchorElement.prototype.click=window.__originalAnchorClick);
+  });
   await check(width,'No broken HTTP assets or JavaScript errors',async()=>{assert.deepEqual(pageErrors,[]);assert.deepEqual(badResponses,[]);});
   await context.close();await save();console.log(`${width}px checked`);
  }

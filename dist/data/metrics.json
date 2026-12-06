@@ -9,6 +9,10 @@
       "title": "Ek analiz raporu V2.0",
       "date": "25 Kasım 2026",
       "file": "Mac_Ritmi_Media_Kit_Ek_Analiz_Raporu_V2.0.md"
+    },
+    "ownerConfirmed": {
+      "title": "Proje sahibi tarafından teyit edilen Instagram CRM kaydı",
+      "date": "6 Aralık 2026"
     }
   },
   "periods": {
@@ -38,13 +42,13 @@
   "platforms": [
     {
       "name": "Instagram",
-      "followers": 6523,
+      "followers": 6641,
       "unit": "takipçi",
       "asOf": "25 Kasım 2026",
-      "source": "v2",
-      "views": 1677052,
-      "period": "25 Ekim–23 Kasım 2026",
-      "scope": "Yalnız Instagram kırılımı · 30 gün"
+      "source": "ownerConfirmed",
+      "views": 3546458,
+      "period": "27 Ekim–25 Kasım 2026",
+      "scope": "Instagram görüntülemeleri · 30 gün; proje sahibi teyidi"
     },
     {
       "name": "YouTube",
@@ -89,5 +93,11 @@
     "Meta çapraz toplamına Facebook paneli görüntülemeleri tekrar eklenmez.",
     "Organik ve ücretli dağıtımın tamamı doğrulanmadığı için %100 organik iddiası kullanılmaz.",
     "Reels ortalamaları gelecek içerikler için erişim veya görüntüleme garantisi değildir."
-  ]
+  ],
+  "growth": {
+    "platform": "Instagram",
+    "netFollowers": 1465,
+    "period": "27 Ekim–25 Kasım 2026",
+    "source": "ownerConfirmed"
+  }
 }

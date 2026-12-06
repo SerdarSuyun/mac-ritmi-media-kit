@@ -1,7 +1,7 @@
 {
   "name": "Maç Ritmi",
-  "version": "2.1",
-  "updated": "25 Kasım 2026",
+  "version": "2.1.1",
+  "updated": "6 Aralık 2026",
   "host": "Serdar Süyün",
   "phone": "+90 506 256 00 41",
   "phoneHref": "tel:+905062560041",
@@ -20,10 +20,6 @@
     {
       "name": "Facebook",
       "url": "https://www.facebook.com/macritmi"
-    },
-    {
-      "name": "X",
-      "url": "https://x.com/SSPhotograpy"
     }
   ]
 }

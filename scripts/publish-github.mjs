@@ -1,4 +1,4 @@
-// Approved V2.1 release. No private documents or original PNG files are uploaded.
+// Approved V2.1.1 release. No private documents or original PNG files are uploaded.
 import {spawn} from 'node:child_process';
 import {readFile,writeFile,mkdir,mkdtemp,readdir,copyFile} from 'node:fs/promises';
 import {resolve,dirname,relative,sep,join} from 'node:path';
@@ -7,11 +7,11 @@ import {createHash} from 'node:crypto';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const task=resolve(root,'..');
 const repo='SerdarSuyun/mac-ritmi-media-kit';
-const baseline='fa2ff898c56d506112d846b2f596f01b96da8b6f';
-const message='fix: clarify sponsored content and dedicated production service definitions';
+const baseline='aeeeed364b44f354bd19115467d1702f63c8fb85';
+const message='fix: improve media kit gallery contact flow and data clarity';
 const liveURL='https://serdarsuyun.github.io/mac-ritmi-media-kit/index.html';
 const receiptFile=resolve(task,'outputs/showcase-review/publish-result.json');
-const receipt={version:'2.1.0',status:'preparing',repository:repo,liveURL,startedAt:new Date().toISOString()};
+const receipt={version:'2.1.1',status:'preparing',repository:repo,liveURL,startedAt:new Date().toISOString()};
 await mkdir(dirname(receiptFile),{recursive:true});
 const save=()=>writeFile(receiptFile,JSON.stringify(receipt,null,2)+'\n');
 function run(command,args,{cwd=root,capture=false,env={}}={}){
@@ -22,7 +22,7 @@ async function walk(directory){const files=[];for(const item of await readdir(di
 try{
  const test=JSON.parse(await readFile(resolve(task,'outputs/showcase-review/responsive-results.json'),'utf8'));
  const html=await readFile(resolve(root,'dist/index.html'));
- if(test.status!=='passed'||test.buildSHA256!==sha(html)||test.checks.length!==164)throw new Error('164/164 test raporu mevcut derlemeyle eşleşmiyor. Önce ekran testini çalıştırın.');
+ if(test.status!=='passed'||test.buildSHA256!==sha(html)||test.checks.length!==194)throw new Error('194/194 test raporu mevcut derlemeyle eşleşmiyor. Önce ekran testini çalıştırın.');
  await run('npm',['run','check']);
  try{await run('gh',['auth','status'],{capture:true});}catch{
   console.log('GitHub oturumu gerekiyor. Tarayıcıdaki GitHub girişini tamamlayın.');
@@ -49,7 +49,7 @@ try{
  for(const name of ['package.json','.gitignore'])await install(resolve(root,name),name);
  // Current hosting publishes main/(root); retain matching dist output as well.
  for(const source of await walk(resolve(root,'dist'))){const path=relative(resolve(root,'dist'),source);await install(source,path);await install(source,join('dist',path));}
- const readme=`# Maç Ritmi Digital Media Kit V2.1\n\nSponsorlu içerik paketleri, Özel Prodüksiyon ve 16 temsili reklam uygulaması.\n\nCanlı site: ${liveURL}\n\n## Geliştirme\n\nNode.js 22+: npm run check, npm run build, npm run preview.\n\nİçerikler src/data içindeki JSON dosyalarından yönetilir. Aylık sponsorluk paketleri mevcut futbol içeriklerine marka entegrasyonudur; markaya özel bağımsız video yalnız Özel Prodüksiyon kapsamında sunulur.\n\nGitHub Pages kök dizini ve dist içeriği aynı build ile güncellenmelidir. Kamuya açık fiyatlandırma bulunmaz.\n`;
+ const readme=`# Maç Ritmi Digital Media Kit V2.1.1\n\nSponsorlu içerik paketleri, Özel Prodüksiyon ve 16 temsili reklam uygulaması.\n\nCanlı site: ${liveURL}\n\n## Geliştirme\n\nNode.js 22+: npm run check, npm run build, npm run preview.\n\nİçerikler src/data içindeki JSON dosyalarından yönetilir. Aylık sponsorluk paketleri mevcut futbol içeriklerine marka entegrasyonudur; markaya özel bağımsız video yalnız Özel Prodüksiyon kapsamında sunulur.\n\nGitHub Pages kök dizini ve dist içeriği aynı build ile güncellenmelidir. Kamuya açık fiyatlandırma bulunmaz.\n`;
  await writeFile(resolve(checkout,'README.md'),readme);
  manifest.push({path:'README.md',bytes:Buffer.byteLength(readme),sha256:sha(Buffer.from(readme))});
  for(const path of ['.nojekyll','dist/.nojekyll']){await writeFile(resolve(checkout,path),'');manifest.push({path,bytes:0,sha256:sha(Buffer.from(''))});}

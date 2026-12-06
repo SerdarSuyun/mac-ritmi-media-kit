@@ -1,4 +1,4 @@
-# Maç Ritmi Digital Media Kit V2.1
+# Maç Ritmi Digital Media Kit V2.1.1
 
 Sponsorlu içerik paketleri, Özel Prodüksiyon ve 16 temsili reklam uygulaması.
 

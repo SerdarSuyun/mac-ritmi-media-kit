@@ -1,0 +1,27 @@
+{
+  "periodNote": "Ölçüm aralıkları farklıdır: Instagram özeti ve büyüme 27 Ekim–25 Kasım 2026 (30 gün), Meta çapraz toplamı 25 Ekim–23 Kasım 2026 (30 gün), YouTube / Facebook 27 Ekim–23 Kasım 2026 (28 gün), Reels / Story envanteri 26 Ekim–24 Kasım 2026. Panellerin raporlama aralıkları ve takipçi okumaları farklı olduğundan kartların kendi tarihlerini esas alın; farklı dönemleri toplamayın.",
+  "audiencePositioning": "Erkek ağırlıklı futbol kitlesi: Instagram ve Facebook’ta 45 yaş üstü, YouTube’da 25–44 yaş grubu öne çıkar. Bu profil, markalar için yaş ve ilgi alanına göre iletişim planlama imkânı sunar; gelir veya satın alma gücü ölçümü değildir.",
+  "clips": [
+    {
+      "id": "D01",
+      "title": "Yayın / demo video 01",
+      "type": "youtube",
+      "url": "",
+      "pending": "[KULLANICI DOLDURACAK: Video/Embed URL]"
+    },
+    {
+      "id": "D02",
+      "title": "Yayın / demo video 02",
+      "type": "youtube",
+      "url": "",
+      "pending": "[KULLANICI DOLDURACAK: Video/Embed URL]"
+    },
+    {
+      "id": "D03",
+      "title": "Yayın / demo video 03",
+      "type": "youtube",
+      "url": "",
+      "pending": "[KULLANICI DOLDURACAK: Video/Embed URL]"
+    }
+  ]
+}
